@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Environment variables
+.env
+backend/.env
+frontend/.env
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+.vercel/
+frontend/.vercel/
+
+# Database, Logs & Model Weights
+*.db
+*.sqlite
+*.sqlite3
+*.log
+backend/models/*.onnx
+*.pt
+
+# Biometric & Private Uploads
+uploads/
+biometric/
+face_data/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+*.env.txt
