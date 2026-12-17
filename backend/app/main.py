@@ -1,14 +1,32 @@
+import logging
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import get_settings
+from app.db.base import Base
+from app.db.database import engine
 from app.routers import analytics, auth, bookings, cameras, face_recognition, health, recommendations, spaces, users
 
+logger = logging.getLogger("uvicorn.error")
 settings = get_settings()
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    try:
+        Base.metadata.create_all(bind=engine)
+        logger.info("Database tables verified/created successfully.")
+    except Exception as exc:
+        logger.error("Database initialization warning: %s", exc)
+    yield
+
 
 app = FastAPI(
     title=settings.APP_NAME,
     version=settings.APP_VERSION,
+    lifespan=lifespan,
     description=(
         "SmartSlot AI – AI-Powered Intelligent Space Management, "
         "Occupancy Monitoring and Recommendation System (Module 01: Foundation & Auth)."
