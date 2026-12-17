@@ -1,4 +1,5 @@
 import logging
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -15,6 +16,18 @@ settings = get_settings()
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    has_db_url = bool(os.getenv("DATABASE_URL"))
+    has_mysql_url = bool(os.getenv("MYSQL_URL"))
+    source = "DATABASE_URL" if has_db_url else ("MYSQL_URL" if has_mysql_url else "DB_HOST")
+    db_host = engine.url.host
+    logger.info(
+        "DB startup diagnostics: DATABASE_URL_present=%s, MYSQL_URL_present=%s, source=%s, host=%s, is_localhost=%s",
+        has_db_url,
+        has_mysql_url,
+        source,
+        db_host,
+        db_host in ("localhost", "127.0.0.1"),
+    )
     try:
         Base.metadata.create_all(bind=engine)
         logger.info("Database tables verified/created successfully.")
