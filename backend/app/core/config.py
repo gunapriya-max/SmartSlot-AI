@@ -1,3 +1,4 @@
+import os
 from functools import lru_cache
 from typing import List, Optional
 from urllib.parse import quote_plus
@@ -17,6 +18,7 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
 
     DATABASE_URL: Optional[str] = None
+    MYSQL_URL: Optional[str] = None
     DB_HOST: str = "localhost"
     DB_PORT: int = 3306
     DB_USER: str = "root"
@@ -34,8 +36,14 @@ class Settings(BaseSettings):
 
     @property
     def database_url(self) -> str:
-        if self.DATABASE_URL:
-            url = self.DATABASE_URL.strip()
+        raw_url = (
+            self.DATABASE_URL
+            or self.MYSQL_URL
+            or os.getenv("DATABASE_URL")
+            or os.getenv("MYSQL_URL")
+        )
+        if raw_url:
+            url = raw_url.strip()
             if url.startswith("mysql://"):
                 url = "mysql+pymysql://" + url[len("mysql://"):]
             if "?" not in url:
